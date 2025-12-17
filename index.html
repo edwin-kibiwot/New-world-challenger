@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The Thinking Button</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: radial-gradient(circle, #0a0a15, #000);
+    color: white;
+    text-align: center;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+h1 {
+    margin-top: 20px;
+}
+#info {
+    margin: 10px;
+    color: #00ffd5;
+}
+#buttons {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin: 40px 0;
+    flex-grow: 1;
+}
+.btn {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: #222;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+}
+.btn:active {
+    transform: scale(0.9);
+}
+#score {
+    font-size: 18px;
+}
+#cantBeat {
+    margin-top: -10px;
+    margin-bottom: 20px;
+    font-size: 16px;
+    color: #ffcc00;
+}
+#share {
+    margin-top: 10px;
+    padding: 12px 20px;
+    border-radius: 25px;
+    border: none;
+    background: #00ffd5;
+    color: black;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+/* SHARE MENU Fallback */
+#shareMenu {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #111;
+    padding: 15px;
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    z-index: 9999;
+    user-select: none;
+    font-size: 14px;
+    color: #00ffd5;
+}
+#shareMenu a {
+    color: #00ffd5;
+    margin: 0 8px;
+    text-decoration: none;
+    font-weight: bold;
+    cursor: pointer;
+}
+#shareMenu a:hover {
+    text-decoration: underline;
+}
+
+footer {
+    padding: 10px;
+    background: #111;
+    color: #777;
+    font-size: 14px;
+    user-select: none;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🧠 The Thinking Button</h1>
+<p id="info">Find the correct button</p>
+<p id="score">Score: 0</p>
+<p id="cantBeat">You can't beat my score _12🤭😁</p>
+
+<div id="buttons">
+    <div class="btn" data-id="0"></div>
+    <div class="btn" data-id="1"></div>
+    <div class="btn" data-id="2"></div>
+</div>
+
+<button id="share">🔗 Share Challenge</button>
+
+<!-- SHARE MENU fallback -->
+<div id="shareMenu">
+    Share this game: 
+    <a id="wa" target="_blank" rel="noopener noreferrer">WhatsApp</a> |
+    <a id="fb" target="_blank" rel="noopener noreferrer">Facebook</a> |
+    <a id="tw" target="_blank" rel="noopener noreferrer">X</a> |
+    <a id="tg" target="_blank" rel="noopener noreferrer">Telegram</a> |
+    <a href="#" id="copy">Copy Link</a>
+</div>
+
+<script>
+let score = 0;
+let clicks = [0, 0, 0];
+let correct = Math.floor(Math.random() * 3);
+
+const buttons = document.querySelectorAll(".btn");
+const scoreEl = document.getElementById("score");
+const shareMenu = document.getElementById("shareMenu");
+const shareBtn = document.getElementById("share");
+
+buttons.forEach(btn => {
+    btn.onclick = () => {
+        const id = Number(btn.dataset.id);
+        clicks[id]++;
+
+        // Game logic: Avoid your most clicked button
+        const mostClicked = clicks.indexOf(Math.max(...clicks));
+        correct = (mostClicked + 1) % 3;
+
+        if (id === correct) {
+            score++;
+            btn.style.background = "#00ffd5";
+        } else {
+            score = Math.max(0, score - 1);
+            btn.style.background = "#ff004c";
+        }
+
+        scoreEl.textContent = "Score: " + score;
+
+        setTimeout(resetButtons, 300);
+    };
+});
+
+function resetButtons() {
+    buttons.forEach(b => b.style.background = "#222");
+}
+
+// SHARE BUTTON LOGIC
+shareBtn.onclick = () => {
+    const text = `🧠 This game learns how you think 😳 Can you beat my score of ${score}?`;
+    const url = window.location.href;
+
+    if (navigator.share) {
+        // Modern browsers: open native share dialog
+        navigator.share({
+            title: "The Thinking Button",
+            text: text,
+            url: url
+        }).catch(() => {});
+    } else {
+        // Fallback: show manual share menu
+        const encodedText = encodeURIComponent(text + " " + url);
+
+        document.getElementById("wa").href =
+            "https://wa.me/?text=" + encodedText;
+
+        document.getElementById("fb").href =
+            "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url);
+
+        document.getElementById("tw").href =
+            "https://twitter.com/intent/tweet?text=" + encodedText;
+
+        document.getElementById("tg").href =
+            "https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(text);
+
+        document.getElementById("copy").onclick = (e) => {
+            e.preventDefault();
+            navigator.clipboard.writeText(text + " " + url).then(() => {
+                alert("Link copied 🔥 Share it anywhere!");
+            });
+        };
+
+        shareMenu.style.display = "block";
+    }
+};
+</script>
+
+<footer>Created by Edwin Kibiwot</footer>
+
+</body>
+</html>
